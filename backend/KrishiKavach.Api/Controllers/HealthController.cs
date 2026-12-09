@@ -1,19 +1,39 @@
+using KrishiKavach.Api.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
-namespace KrishiKavach.Api.Controllers
+namespace KrishiKavach.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class HealthController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class HealthController : ControllerBase
+    private readonly AppDbContext _db;
+
+    public HealthController(AppDbContext db)
     {
-        [HttpGet]
-        public IActionResult Get()
+        _db = db;
+    }
+
+    [HttpGet]
+    public IActionResult Get()
+    {
+        return Ok(new { status = "Healthy", message = "KrishiKavach API is running" });
+    }
+
+    [HttpGet("db")]
+    public async Task<IActionResult> CheckDatabase()
+    {
+        var users = await _db.Users
+            .Select(u => new { u.UserId, u.Role, u.Enabled, u.Deleted })
+            .ToListAsync();
+
+        return Ok(new
         {
-            return Ok(new
-            {
-                status = "Healthy",
-                message = "KrishiKavach API is running"
-            });
-        }
+            status = "Connected",
+            database = "sci",
+            userCount = users.Count,
+            roles = users.Select(u => u.Role.ToString())
+        });
     }
 }
