@@ -1,0 +1,33 @@
+﻿# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# React
+**/node_modules/
+**/dist/
+**/build/
+
+# Secrets
+**/appsettings.Development.json
+**/secrets.json
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+*.log
+
+# Uploads
+**/uploads/
+
+# Database backups
+*.sql
+*.bak
+*.dump
+*.zip
+
+# Original project reference
+/reference/
