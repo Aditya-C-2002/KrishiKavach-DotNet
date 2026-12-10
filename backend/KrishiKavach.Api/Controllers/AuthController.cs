@@ -31,7 +31,7 @@ public class AuthController : ControllerBase
     {
         return Ok(new
         {
-            userId = User.FindFirstValue(ClaimTypes.NameIdentifier),
+            userId = User.FindFirstValue("userId") ?? User.FindFirstValue(ClaimTypes.NameIdentifier),
             username = User.Identity?.Name,
             email = User.FindFirstValue(ClaimTypes.Email),
             role = User.FindFirstValue(ClaimTypes.Role)

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using KrishiKavach.Api.Helpers;
+using Microsoft.EntityFrameworkCore;
 
 namespace KrishiKavach.Api.Middleware;
 
@@ -37,6 +38,7 @@ public class ExceptionHandlingMiddleware
             ResourceNotFoundException => (HttpStatusCode.NotFound, "Not Found", exception.Message),
             BadRequestException => (HttpStatusCode.BadRequest, "Bad Request", exception.Message),
             ConflictException => (HttpStatusCode.Conflict, "Conflict", exception.Message),
+            DbUpdateException => (HttpStatusCode.Conflict, "Conflict", "Request violates a database constraint (duplicate or invalid reference)."),
             UnauthorizedException => (HttpStatusCode.Unauthorized, "Unauthorized", exception.Message),
             _ => (HttpStatusCode.InternalServerError, "Internal Server Error", "An unexpected error occurred.")
         };
