@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using KrishiKavach.Api.Data;
 using KrishiKavach.Api.Helpers;
 using KrishiKavach.Api.Middleware;
+using KrishiKavach.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -63,6 +64,10 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
+
+// Application Services
+builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // CORS for the React frontend (Vite dev server + Create React App)
 builder.Services.AddCors(options =>
