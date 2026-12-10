@@ -28,11 +28,18 @@ public class HealthController : ControllerBase
             .Select(u => new { u.UserId, u.Role, u.Enabled, u.Deleted })
             .ToListAsync();
 
+        var farmerCount = await _db.Farmers.CountAsync(f => !f.Deleted);
+        var insurerCount = await _db.Insurers.CountAsync(i => !i.Deleted);
+        var inspectorCount = await _db.Inspectors.CountAsync(i => !i.Deleted);
+
         return Ok(new
         {
             status = "Connected",
             database = "sci",
             userCount = users.Count,
+            farmerCount,
+            insurerCount,
+            inspectorCount,
             roles = users.Select(u => u.Role.ToString())
         });
     }
