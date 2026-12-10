@@ -71,6 +71,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IOtpService, OtpService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IFarmerService, FarmerService>();
 
 // CORS for the React frontend (Vite dev server + Create React App)
 builder.Services.AddCors(options =>
