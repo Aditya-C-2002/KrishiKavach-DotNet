@@ -82,6 +82,9 @@ builder.Services.AddScoped<IInsurancePlanService, InsurancePlanService>();
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddScoped<IInsuranceApplicationService, InsuranceApplicationService>();
 builder.Services.AddScoped<IPolicyService, PolicyService>();
+builder.Services.AddScoped<IClaimService, ClaimService>();
+builder.Services.AddScoped<IInspectorService, InspectorService>();
+builder.Services.AddScoped<IInsurerService, InsurerService>();
 
 // CORS for the React frontend (Vite dev server + Create React App)
 builder.Services.AddCors(options =>

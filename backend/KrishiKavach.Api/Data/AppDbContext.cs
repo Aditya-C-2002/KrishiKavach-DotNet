@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<InsurancePlan> InsurancePlans => Set<InsurancePlan>();
     public DbSet<InsuranceApplication> InsuranceApplications => Set<InsuranceApplication>();
     public DbSet<Policy> Policies => Set<Policy>();
+    public DbSet<Claim> Claims => Set<Claim>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -60,6 +61,10 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Policy>()
             .Property(p => p.Status)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Claim>()
+            .Property(c => c.ClaimStatus)
             .HasConversion<string>();
     }
 
