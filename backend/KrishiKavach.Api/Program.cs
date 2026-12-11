@@ -11,12 +11,17 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Serialize enums (like UserRole, Gender) as strings like "FARMER" to match Spring Boot JSON
+// Serialize enums (like UserRole, Gender) as strings like "FARMER" to match Spring Boot JSON & OpenAPI
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 builder.Services.AddOpenApi(options =>
 {
@@ -74,6 +79,9 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IFarmerService, FarmerService>();
 builder.Services.AddScoped<ICropService, CropService>();
 builder.Services.AddScoped<IInsurancePlanService, InsurancePlanService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<IInsuranceApplicationService, InsuranceApplicationService>();
+builder.Services.AddScoped<IPolicyService, PolicyService>();
 
 // CORS for the React frontend (Vite dev server + Create React App)
 builder.Services.AddCors(options =>

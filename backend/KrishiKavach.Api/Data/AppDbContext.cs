@@ -15,6 +15,8 @@ public class AppDbContext : DbContext
     public DbSet<Inspector> Inspectors => Set<Inspector>();
     public DbSet<Crop> Crops => Set<Crop>();
     public DbSet<InsurancePlan> InsurancePlans => Set<InsurancePlan>();
+    public DbSet<InsuranceApplication> InsuranceApplications => Set<InsuranceApplication>();
+    public DbSet<Policy> Policies => Set<Policy>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -45,6 +47,18 @@ public class AppDbContext : DbContext
             .HasConversion<string>();
 
         modelBuilder.Entity<InsurancePlan>()
+            .Property(p => p.Status)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<InsuranceApplication>()
+            .Property(a => a.ApplicationStatus)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<InsuranceApplication>()
+            .Property(a => a.PaymentStatus)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Policy>()
             .Property(p => p.Status)
             .HasConversion<string>();
     }
