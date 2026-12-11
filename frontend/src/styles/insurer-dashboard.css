@@ -1,0 +1,284 @@
+/* AgriShield Dark Theme - Insurer Governance Portal Styling */
+
+:root {
+  --ag-bg: #0b1120;
+  --ag-surface: #111827;
+  --ag-card: #161f2e;
+  --ag-card-hover: #1b273a;
+  --ag-border: #1e2d42;
+  --ag-border-light: #2a3c54;
+  --ag-text: #f1f5f9;
+  --ag-text-mid: #94a3b8;
+  --ag-text-dim: #64748b;
+  --ag-emerald: #10b981;
+  --ag-emerald-dark: #059669;
+  --ag-emerald-glow: rgba(16, 185, 129, 0.16);
+  --ag-amber: #f59e0b;
+  --ag-amber-bg: rgba(245, 158, 11, 0.14);
+  --ag-red: #ef4444;
+  --ag-red-bg: rgba(239, 68, 68, 0.14);
+  --ag-blue: #3b82f6;
+  --ag-blue-bg: rgba(59, 130, 246, 0.14);
+  --ag-violet: #8b5cf6;
+  --ag-violet-bg: rgba(139, 92, 246, 0.14);
+}
+
+.insurer-page {
+  background-color: var(--ag-bg);
+  color: var(--ag-text);
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Header Navbar */
+.insurer-navbar {
+  background: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--ag-border);
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+}
+
+.insurer-brand-chip {
+  background: var(--ag-blue-bg);
+  color: var(--ag-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+/* Metric Cards */
+.insurer-metric-card {
+  background: var(--ag-card);
+  border: 1px solid var(--ag-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.insurer-metric-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ag-border-light);
+}
+
+.insurer-metric-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+/* Custom Table Card */
+.insurer-card {
+  background: var(--ag-card);
+  border: 1px solid var(--ag-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.insurer-card-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--ag-border);
+  background: var(--ag-surface);
+}
+
+.insurer-table {
+  width: 100%;
+  color: var(--ag-text);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.insurer-table th {
+  background: var(--ag-surface);
+  color: var(--ag-text-dim);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--ag-border);
+}
+
+.insurer-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--ag-border);
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+
+.insurer-table tr:hover td {
+  background: rgba(16, 185, 129, 0.04);
+}
+
+/* Status Badges */
+.insurer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 50px;
+  letter-spacing: 0.03em;
+}
+
+.insurer-badge-pending {
+  background: var(--ag-amber-bg);
+  color: var(--ag-amber);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.insurer-badge-approved {
+  background: var(--ag-emerald-glow);
+  color: var(--ag-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.insurer-badge-rejected {
+  background: var(--ag-red-bg);
+  color: var(--ag-red);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* Tab Navigation Buttons */
+.insurer-tab-btn {
+  background: transparent;
+  color: var(--ag-text-dim);
+  border: 1px solid transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-size: 0.825rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.insurer-tab-btn:hover {
+  color: var(--ag-text-mid);
+}
+
+.insurer-tab-btn.active {
+  background: var(--ag-emerald-glow);
+  color: var(--ag-emerald);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.insurer-tab-count {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.1rem 0.45rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+/* Custom Form Controls */
+.insurer-input,
+.insurer-select,
+.insurer-textarea {
+  background-color: var(--ag-bg) !important;
+  color: var(--ag-text) !important;
+  border: 1px solid var(--ag-border) !important;
+  border-radius: 10px !important;
+  font-size: 0.85rem !important;
+  padding: 0.6rem 0.85rem !important;
+}
+
+.insurer-input:focus,
+.insurer-select:focus,
+.insurer-textarea:focus {
+  border-color: var(--ag-emerald) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
+  outline: none !important;
+}
+
+/* Primary Button */
+.insurer-btn-emerald {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 0.6rem 1.25rem;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+  transition: all 0.2s ease;
+}
+
+.insurer-btn-emerald:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Modal Drawer Overlay */
+.insurer-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(4, 9, 20, 0.82);
+  backdrop-filter: blur(8px);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.insurer-modal-content {
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border-light);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 1100px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.insurer-modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--ag-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.insurer-doc-tab {
+  background: var(--ag-card);
+  border: 1px solid var(--ag-border);
+  color: var(--ag-text-mid);
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.insurer-doc-tab.active {
+  background: var(--ag-blue-bg);
+  border-color: var(--ag-blue);
+  color: var(--ag-blue);
+}
+
+.insurer-checklist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  font-size: 0.8rem;
+  border-bottom: 1px dashed var(--ag-border);
+}
