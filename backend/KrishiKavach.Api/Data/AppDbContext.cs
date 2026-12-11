@@ -13,6 +13,7 @@ public class AppDbContext : DbContext
     public DbSet<Farmer> Farmers => Set<Farmer>();
     public DbSet<Insurer> Insurers => Set<Insurer>();
     public DbSet<Inspector> Inspectors => Set<Inspector>();
+    public DbSet<Crop> Crops => Set<Crop>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +25,14 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Farmer>()
             .Property(f => f.Gender)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Crop>()
+            .Property(c => c.CropType)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Crop>()
+            .Property(c => c.Season)
             .HasConversion<string>();
     }
 
