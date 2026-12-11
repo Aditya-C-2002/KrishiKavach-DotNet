@@ -180,6 +180,6 @@ public class InsuranceApplicationController : ControllerBase
             ? request.PaymentMethod
             : paymentMethod;
 
-        return Ok(await _applicationService.PayPremiumAsync(applicationId, method));
+        return Ok(await _applicationService.PayPremiumAsync(applicationId, request, method));
     }
 }

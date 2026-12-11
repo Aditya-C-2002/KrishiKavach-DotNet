@@ -23,5 +23,5 @@ public interface IInsuranceApplicationService
     Task<InsuranceApplicationResponseDto> UpdateApplicationStatusAsync(long applicationId, ApplicationStatus status);
     Task<InsuranceApplicationResponseDto> UpdatePaymentStatusAsync(long applicationId, PaymentStatus paymentStatus);
     Task<InsuranceApplicationResponseDto> SetDeletedAsync(long applicationId, bool deleted);
-    Task<InsuranceApplicationResponseDto> PayPremiumAsync(long applicationId, string paymentMethod);
+    Task<InsuranceApplicationResponseDto> PayPremiumAsync(long applicationId, PayPremiumRequestDto? request, string paymentMethod);
 }

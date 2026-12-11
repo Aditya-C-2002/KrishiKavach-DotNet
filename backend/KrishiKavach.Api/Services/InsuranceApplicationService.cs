@@ -11,11 +11,16 @@ public class InsuranceApplicationService : IInsuranceApplicationService
 {
     private readonly AppDbContext _db;
     private readonly IFileStorageService _fileStorage;
+    private readonly IPaymentService _paymentService;
 
-    public InsuranceApplicationService(AppDbContext db, IFileStorageService fileStorage)
+    public InsuranceApplicationService(
+        AppDbContext db,
+        IFileStorageService fileStorage,
+        IPaymentService paymentService)
     {
         _db = db;
         _fileStorage = fileStorage;
+        _paymentService = paymentService;
     }
 
     public async Task<InsuranceApplicationResponseDto> AddNewApplicationAsync(
@@ -181,49 +186,31 @@ public class InsuranceApplicationService : IInsuranceApplicationService
         return MapToDto(application);
     }
 
-    public async Task<InsuranceApplicationResponseDto> PayPremiumAsync(long applicationId, string paymentMethod)
+    public async Task<InsuranceApplicationResponseDto> PayPremiumAsync(
+        long applicationId,
+        PayPremiumRequestDto? request,
+        string paymentMethod)
     {
-        var application = await FindWithIncludesAsync(applicationId)
+        if (string.IsNullOrWhiteSpace(request?.RazorpayOrderId)
+            || string.IsNullOrWhiteSpace(request?.RazorpayPaymentId)
+            || string.IsNullOrWhiteSpace(request?.RazorpaySignature))
+        {
+            throw new BadRequestException(
+                "Verified Razorpay payment details are required. Call POST /payments/create-order first, then verify via POST /payments/verify.");
+        }
+
+        await _paymentService.VerifyAndCompletePaymentAsync(new VerifyPaymentRequestDto
+        {
+            ApplicationId = applicationId,
+            RazorpayOrderId = request.RazorpayOrderId,
+            RazorpayPaymentId = request.RazorpayPaymentId,
+            RazorpaySignature = request.RazorpaySignature
+        });
+
+        var updated = await FindWithIncludesAsync(applicationId)
             ?? throw new ResourceNotFoundException($"Insurance application not found with id : {applicationId}");
 
-        if (application.ApplicationStatus != ApplicationStatus.APPROVED)
-        {
-            throw new BadRequestException("Payment can be made only for an approved application.");
-        }
-
-        if (application.PaymentStatus == PaymentStatus.SUCCESS)
-        {
-            throw new BadRequestException("Premium has already been paid.");
-        }
-
-        await using var transaction = await _db.Database.BeginTransactionAsync();
-
-        // Phase 6 will replace this direct status transition with real Razorpay order + signature verification.
-        application.PaymentStatus = PaymentStatus.SUCCESS;
-
-        var existingPolicy = await _db.Policies
-            .FirstOrDefaultAsync(p => p.ApplicationId == applicationId && !p.Deleted);
-
-        if (existingPolicy is null)
-        {
-            var today = DateTime.UtcNow.Date;
-            _db.Policies.Add(new Policy
-            {
-                ApplicationId = application.ApplicationId,
-                PolicyNumber = $"POL-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
-                CoverageAmount = application.CoverageAmount,
-                PremiumAmount = application.PremiumAmount,
-                StartDate = today,
-                EndDate = today.AddYears(1),
-                Status = PolicyStatus.ACTIVE,
-                Deleted = false
-            });
-        }
-
-        await _db.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        return MapToDto(application);
+        return MapToDto(updated);
     }
 
     private async Task<(Farmer farmer, Crop crop, InsurancePlan plan, Insurer insurer)> ResolveDependenciesAsync(

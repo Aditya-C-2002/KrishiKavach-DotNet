@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<InsuranceApplication> InsuranceApplications => Set<InsuranceApplication>();
     public DbSet<Policy> Policies => Set<Policy>();
     public DbSet<Claim> Claims => Set<Claim>();
+    public DbSet<Payment> Payments => Set<Payment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -66,6 +67,10 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Claim>()
             .Property(c => c.ClaimStatus)
             .HasConversion<string>();
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.PaymentStatus)
+            .HasConversion<string>();
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
@@ -86,6 +91,19 @@ public class AppDbContext : DbContext
         }
 
         foreach (var entry in ChangeTracker.Entries<User>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreatedAt ??= now;
+                entry.Entity.UpdatedAt = now;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdatedAt = now;
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<Payment>())
         {
             if (entry.State == EntityState.Added)
             {

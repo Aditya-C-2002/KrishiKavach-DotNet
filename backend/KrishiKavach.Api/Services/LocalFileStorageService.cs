@@ -1,4 +1,5 @@
 using KrishiKavach.Api.Helpers;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace KrishiKavach.Api.Services;
 
@@ -9,12 +10,13 @@ public class LocalFileStorageService : IFileStorageService
         ".jpg", ".jpeg", ".png", ".pdf", ".webp"
     };
 
+    private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
     private const long MaxFileBytes = 10 * 1024 * 1024; // 10 MB
     private readonly string _uploadRoot;
 
     public LocalFileStorageService(IWebHostEnvironment env)
     {
-        _uploadRoot = Path.Combine(env.ContentRootPath, "uploads");
+        _uploadRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, "uploads"));
         Directory.CreateDirectory(_uploadRoot);
     }
 
@@ -43,5 +45,28 @@ public class LocalFileStorageService : IFileStorageService
         await file.CopyToAsync(stream);
 
         return storedFileName;
+    }
+
+    public (string FullPath, string ContentType)? ResolveStoredFile(string fileName)
+    {
+        var safeName = Path.GetFileName(fileName);
+        if (string.IsNullOrWhiteSpace(safeName) || !string.Equals(safeName, fileName, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var fullPath = Path.GetFullPath(Path.Combine(_uploadRoot, safeName));
+        if (!fullPath.StartsWith(_uploadRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(fullPath))
+        {
+            return null;
+        }
+
+        if (!ContentTypeProvider.TryGetContentType(safeName, out var contentType))
+        {
+            contentType = "application/octet-stream";
+        }
+
+        return (fullPath, contentType);
     }
 }
