@@ -38,6 +38,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Bind JWT & Razorpay settings
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
 builder.Services.Configure<RazorpaySettings>(builder.Configuration.GetSection(RazorpaySettings.SectionName));
+builder.Services.Configure<NotificationServiceSettings>(builder.Configuration.GetSection(NotificationServiceSettings.SectionName));
 builder.Services.AddHttpClient();
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
     ?? throw new InvalidOperationException("Jwt settings section not found.");

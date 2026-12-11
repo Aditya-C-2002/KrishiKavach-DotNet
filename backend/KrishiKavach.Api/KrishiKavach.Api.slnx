@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="KrishiKavach.Api.csproj" />
+  <Project Path="../KrishiKavach.NotificationService/KrishiKavach.NotificationService.csproj" />
 </Solution>
