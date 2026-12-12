@@ -258,3 +258,72 @@ body {
   background: var(--kk-success);
   color: #ffffff;
 }
+
+/* Custom Utility Classes used across pages */
+.bg-slate {
+  background-color: var(--kk-bg-slate) !important;
+}
+
+.bg-emerald {
+  background-color: var(--kk-primary) !important;
+}
+
+.text-emerald {
+  color: var(--kk-primary) !important;
+}
+
+.bg-emerald-50 {
+  background-color: #ecfdf5 !important;
+}
+
+.bg-emerald-100 {
+  background-color: #d1fae5 !important;
+  box-shadow: none;
+}
+
+.bg-blue-100 {
+  background-color: #dbeafe !important;
+  box-shadow: none;
+}
+
+.bg-warning-100 {
+  background-color: #fef3c7 !important;
+  box-shadow: none;
+}
+
+.bg-purple-100 {
+  background-color: #f3e8ff !important;
+  box-shadow: none;
+}
+
+.text-purple {
+  color: #7e22ce !important;
+}
+
+.fs-7 {
+  font-size: 0.85rem !important;
+}
+
+.font-semibold {
+  font-weight: 600 !important;
+}
+
+.font-bold {
+  font-weight: 700 !important;
+}
+
+.fw-extrabold {
+  font-weight: 800 !important;
+}
+
+.letter-spacing-1 {
+  letter-spacing: 0.08em;
+}
+
+.max-w-600 {
+  max-width: 600px;
+}
+
+.max-w-700 {
+  max-width: 700px;
+}

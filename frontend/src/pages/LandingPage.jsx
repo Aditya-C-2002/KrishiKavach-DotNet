@@ -68,7 +68,7 @@ const LandingPage = () => {
                 </div>
                 <h5 className="fw-bold mb-2 text-dark">3. Payment & Policy</h5>
                 <p className="text-dark small">
-                  Farmer pays premium via Payment Microservice. System automatically generates the Policy Number and stores active policy.
+                  Farmer pays premium securely via Razorpay Checkout. System verifies payment signature and automatically issues the active policy.
                 </p>
               </div>
             </div>
@@ -145,10 +145,10 @@ const LandingPage = () => {
                   <div className="brand-icon me-3 bg-info">
                     <i className="bi bi-cpu fs-4"></i>
                   </div>
-                  <h5 className="fw-bold mb-0 text-dark">Payment Microservice Integration</h5>
+                  <h5 className="fw-bold mb-0 text-dark">.NET 10 API & Notification Microservice</h5>
                 </div>
                 <p className="text-dark small mb-0">
-                  Seamless REST integration between Spring Boot Java backend and ASP.NET Core Payment microservice.
+                  Built on ASP.NET Core 10 with ACID-safe Razorpay payment verification and a dedicated Notification microservice for OTP and email alerts.
                 </p>
               </div>
             </div>
