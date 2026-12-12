@@ -31,6 +31,19 @@ public class InsuranceApplicationService : IInsuranceApplicationService
     {
         var (farmer, crop, plan, insurer) = await ResolveDependenciesAsync(request);
 
+        var duplicateExists = await _db.InsuranceApplications
+            .AnyAsync(a => !a.Deleted
+                && a.FarmerId == farmer.FarmerId
+                && a.CropId == crop.CropId
+                && a.PlanId == plan.PlanId
+                && (a.ApplicationStatus == ApplicationStatus.PENDING || a.ApplicationStatus == ApplicationStatus.APPROVED));
+
+        if (duplicateExists)
+        {
+            throw new ConflictException(
+                "An active or pending insurance application already exists for this crop and plan.");
+        }
+
         var application = new InsuranceApplication
         {
             FarmerId = farmer.FarmerId,

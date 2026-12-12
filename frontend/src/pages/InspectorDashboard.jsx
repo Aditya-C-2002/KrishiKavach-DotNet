@@ -251,17 +251,17 @@ const InspectorDashboard = () => {
                         <div className="small fw-bold text-dark mb-2"><i className="bi bi-camera me-1"></i> Damage Photo Evidence</div>
                         <ProtectedImage
                           path={selectedClaim.damagePhotoPath}
-                          fallback="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=350&fit=crop"
                           alt="Damage Evidence"
                           className="img-fluid rounded mb-2 border shadow-sm"
                           style={{ height: '140px', objectFit: 'cover' }}
                         />
                         <button
                           type="button"
+                          disabled={!selectedClaim.damagePhotoPath}
                           onClick={() => handleDownloadDocument(selectedClaim.damagePhotoPath, `Damage_Evidence_Claim_${selectedClaim.claimId}.jpg`)}
                           className="btn btn-sm btn-outline-warning text-dark font-semibold w-100 mt-auto"
                         >
-                          <i className="bi bi-download me-1"></i> Download Damage Photo
+                          <i className="bi bi-download me-1"></i> {selectedClaim.damagePhotoPath ? 'Download Damage Photo' : 'Not Uploaded'}
                         </button>
                       </div>
                     </div>
@@ -279,7 +279,6 @@ const InspectorDashboard = () => {
                             ) : (
                               <ProtectedImage
                                 path={selectedClaim.claimDocumentPath}
-                                fallback="https://images.unsplash.com/photo-1450133064473-71024230f91b?w=400&h=250&fit=crop"
                                 alt="Claim Document"
                                 className="img-fluid rounded mb-2 border shadow-sm"
                                 style={{ height: '140px', objectFit: 'cover' }}

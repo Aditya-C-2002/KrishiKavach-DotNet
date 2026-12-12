@@ -98,12 +98,10 @@ const InsurerDashboard = () => {
     return defaultMsg;
   };
 
-  const handleDownloadDocument = (docUrl, defaultFileName) =>
-    downloadProtectedDocument(
-      docUrl,
-      defaultFileName,
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200'
-    );
+  const handleDownloadDocument = (docUrl, defaultFileName) => {
+    if (!docUrl) return;
+    return downloadProtectedDocument(docUrl, defaultFileName);
+  };
 
   // Metrics Calculation
   const metrics = useMemo(() => {
@@ -647,7 +645,6 @@ const InsurerDashboard = () => {
                         ) : (
                           <ProtectedImage
                             path={reviewingApp.cropPhotoPath}
-                            fallback="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&h=250&fit=crop"
                             alt="Crop Evidence Photo"
                             className="card-img-top rounded mb-2"
                             style={{ height: '110px', objectFit: 'cover' }}
@@ -657,13 +654,14 @@ const InsurerDashboard = () => {
                           <div className="small fw-bold text-dark mb-1">Crop Field Evidence</div>
                           <span className="badge bg-success mb-2"><i className="bi bi-geo-alt-fill me-1"></i> {reviewingApp.cropPhotoPath?.toLowerCase().endsWith('.pdf') ? 'PDF Document' : 'Geo-Tagged JPG'}</span>
                           <button
+                            disabled={!reviewingApp.cropPhotoPath}
                             onClick={() => handleDownloadDocument(
-                              reviewingApp.cropPhotoPath || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200',
+                              reviewingApp.cropPhotoPath,
                               `Crop_Evidence_App_${reviewingApp.applicationId}${reviewingApp.cropPhotoPath?.toLowerCase().endsWith('.pdf') ? '.pdf' : '.jpg'}`
                             )}
                             className="btn btn-sm btn-outline-primary w-100 font-semibold"
                           >
-                            <i className="bi bi-download me-1"></i> Download / View
+                            <i className="bi bi-download me-1"></i> {reviewingApp.cropPhotoPath ? 'Download / View' : 'Not Uploaded'}
                           </button>
                         </div>
                       </div>
@@ -680,7 +678,6 @@ const InsurerDashboard = () => {
                         ) : (
                           <ProtectedImage
                             path={reviewingApp.landDocumentPath}
-                            fallback="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=400&h=250&fit=crop"
                             alt="7/12 Land Record"
                             className="card-img-top rounded mb-2"
                             style={{ height: '110px', objectFit: 'cover' }}
@@ -690,13 +687,14 @@ const InsurerDashboard = () => {
                           <div className="small fw-bold text-dark mb-1">7/12 Land Extract</div>
                           <span className="badge bg-info text-dark mb-2"><i className="bi bi-patch-check-fill me-1"></i> Land Title Record</span>
                           <button
+                            disabled={!reviewingApp.landDocumentPath}
                             onClick={() => handleDownloadDocument(
-                              reviewingApp.landDocumentPath || 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1200',
+                              reviewingApp.landDocumentPath,
                               `Land_Record_7_12_App_${reviewingApp.applicationId}${reviewingApp.landDocumentPath?.toLowerCase().endsWith('.pdf') ? '.pdf' : '.jpg'}`
                             )}
                             className="btn btn-sm btn-outline-primary w-100 font-semibold"
                           >
-                            <i className="bi bi-download me-1"></i> Download Record
+                            <i className="bi bi-download me-1"></i> {reviewingApp.landDocumentPath ? 'Download Record' : 'Not Uploaded'}
                           </button>
                         </div>
                       </div>
@@ -713,7 +711,6 @@ const InsurerDashboard = () => {
                         ) : (
                           <ProtectedImage
                             path={reviewingApp.aadhaarDocumentPath}
-                            fallback="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&h=250&fit=crop"
                             alt="Aadhaar Identity Proof"
                             className="card-img-top rounded mb-2"
                             style={{ height: '110px', objectFit: 'cover' }}
@@ -723,13 +720,14 @@ const InsurerDashboard = () => {
                           <div className="small fw-bold text-dark mb-1">Aadhaar Identity Proof</div>
                           <span className="badge bg-secondary mb-2"><i className="bi bi-person-badge me-1"></i> UIDAI Verified</span>
                           <button
+                            disabled={!reviewingApp.aadhaarDocumentPath}
                             onClick={() => handleDownloadDocument(
-                              reviewingApp.aadhaarDocumentPath || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200',
+                              reviewingApp.aadhaarDocumentPath,
                               `Aadhaar_Proof_App_${reviewingApp.applicationId}${reviewingApp.aadhaarDocumentPath?.toLowerCase().endsWith('.pdf') ? '.pdf' : '.jpg'}`
                             )}
                             className="btn btn-sm btn-outline-primary w-100 font-semibold"
                           >
-                            <i className="bi bi-download me-1"></i> Download Aadhaar
+                            <i className="bi bi-download me-1"></i> {reviewingApp.aadhaarDocumentPath ? 'Download Aadhaar' : 'Not Uploaded'}
                           </button>
                         </div>
                       </div>
@@ -783,20 +781,20 @@ const InsurerDashboard = () => {
                 <div className="mb-3 text-center">
                   <ProtectedImage
                     path={settlingClaim.damagePhotoPath || settlingClaim.damagePhotoUrl}
-                    fallback="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&h=200&fit=crop"
                     alt="Damage Evidence"
                     className="img-fluid rounded mb-2 border"
                     style={{ maxHeight: '150px', objectFit: 'cover' }}
                   />
                   <div>
                     <button
+                      disabled={!(settlingClaim.damagePhotoPath || settlingClaim.damagePhotoUrl)}
                       onClick={() => handleDownloadDocument(
-                        settlingClaim.damagePhotoPath || settlingClaim.damagePhotoUrl || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200',
+                        settlingClaim.damagePhotoPath || settlingClaim.damagePhotoUrl,
                         `Damage_Evidence_Claim_${settlingClaim.claimId}.jpg`
                       )}
                       className="btn btn-sm btn-outline-primary font-semibold me-2"
                     >
-                      <i className="bi bi-download me-1"></i> Download Damage Evidence Image
+                      <i className="bi bi-download me-1"></i> {(settlingClaim.damagePhotoPath || settlingClaim.damagePhotoUrl) ? 'Download Damage Evidence Image' : 'No Damage Photo Uploaded'}
                     </button>
                     {settlingClaim.claimDocumentPath && (
                       <button
@@ -899,7 +897,6 @@ const InsurerDashboard = () => {
                           ) : (
                             <ProtectedImage
                               path={viewingClaimReport.inspectionReportPath}
-                              fallback="https://images.unsplash.com/photo-1450133064473-71024230f91b?w=400&h=250&fit=crop"
                               alt="Inspection Report"
                               className="img-fluid rounded mb-2 border shadow-sm"
                               style={{ height: '110px', objectFit: 'cover' }}
@@ -928,17 +925,17 @@ const InsurerDashboard = () => {
                       <div className="small fw-bold text-dark mb-2"><i className="bi bi-camera me-1"></i> Damage Photo</div>
                       <ProtectedImage
                         path={viewingClaimReport.damagePhotoPath}
-                        fallback="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&h=250&fit=crop"
                         alt="Crop Damage Photo"
                         className="img-fluid rounded mb-2 border shadow-sm"
                         style={{ height: '110px', objectFit: 'cover' }}
                       />
                       <button
                         type="button"
+                        disabled={!viewingClaimReport.damagePhotoPath}
                         onClick={() => handleDownloadDocument(viewingClaimReport.damagePhotoPath, `Damage_Evidence_Claim_${viewingClaimReport.claimId}.jpg`)}
                         className="btn btn-sm btn-outline-warning text-dark font-semibold w-100 mt-auto"
                       >
-                        <i className="bi bi-download me-1"></i> Download Photo
+                        <i className="bi bi-download me-1"></i> {viewingClaimReport.damagePhotoPath ? 'Download Photo' : 'Not Uploaded'}
                       </button>
                     </div>
                   </div>
@@ -957,7 +954,6 @@ const InsurerDashboard = () => {
                           ) : (
                             <ProtectedImage
                               path={viewingClaimReport.claimDocumentPath}
-                              fallback="https://images.unsplash.com/photo-1450133064473-71024230f91b?w=400&h=250&fit=crop"
                               alt="Claim Document"
                               className="img-fluid rounded mb-2 border shadow-sm"
                               style={{ height: '110px', objectFit: 'cover' }}

@@ -46,7 +46,19 @@ const ProtectedImage = ({ path, fallback, alt, className, style }) => {
     };
   }, [path, fallback]);
 
-  return <img src={src} alt={alt} className={className} style={style} />;
+  return !src ? (
+    <div
+      className={`d-flex flex-column align-items-center justify-content-center bg-white text-muted border rounded p-2 ${className || ''}`}
+      style={style}
+      role="img"
+      aria-label={alt || 'No document uploaded'}
+    >
+      <i className="bi bi-file-earmark-x fs-3 text-secondary mb-1"></i>
+      <span className="small text-muted">No document uploaded</span>
+    </div>
+  ) : (
+    <img src={src} alt={alt} className={className} style={style} />
+  );
 };
 
 export default ProtectedImage;

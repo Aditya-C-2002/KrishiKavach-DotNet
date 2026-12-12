@@ -18,6 +18,7 @@ const FarmerDashboard = () => {
 
   const [activeTab, setActiveTab] = useState('crops');
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   // Data states initialized as safe arrays
@@ -48,6 +49,7 @@ const FarmerDashboard = () => {
   const [landRecordDoc, setLandRecordDoc] = useState(null);
   const [cropPhotoDoc, setCropPhotoDoc] = useState(null);
   const [aadhaarDoc, setAadhaarDoc] = useState(null);
+  const [appFileKey, setAppFileKey] = useState(0);
 
   const [newClaim, setNewClaim] = useState({
     policyId: '',
@@ -57,6 +59,7 @@ const FarmerDashboard = () => {
   });
   const [damagePhoto, setDamagePhoto] = useState(null);
   const [claimDoc, setClaimDoc] = useState(null);
+  const [claimFileKey, setClaimFileKey] = useState(0);
 
   // Document Viewing States
   const [viewingDocsApp, setViewingDocsApp] = useState(null);
@@ -120,12 +123,10 @@ const FarmerDashboard = () => {
     return defaultMsg;
   };
 
-  const handleDownloadDocument = (docUrl, defaultFileName) =>
-    downloadProtectedDocument(
-      docUrl,
-      defaultFileName,
-      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200'
-    );
+  const handleDownloadDocument = (docUrl, defaultFileName) => {
+    if (!docUrl) return;
+    return downloadProtectedDocument(docUrl, defaultFileName);
+  };
 
   // Safe Array Wrappers
   const safeCrops = useMemo(() => (Array.isArray(crops) ? crops : []), [crops]);
@@ -142,6 +143,7 @@ const FarmerDashboard = () => {
   // 1. Add Crop
   const handleAddCrop = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setMessage({ type: '', text: '' });
 
     if (!farmerId) {
@@ -154,6 +156,7 @@ const FarmerDashboard = () => {
       return;
     }
 
+    setSubmitting(true);
     try {
       const payload = {
         cropName: newCrop.cropName,
@@ -178,6 +181,8 @@ const FarmerDashboard = () => {
       console.error('Add Crop Error:', err);
       const msg = extractErrorMessage(err, 'Failed to save crop details. Survey Number may already exist.');
       setMessage({ type: 'danger', text: msg });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -230,6 +235,7 @@ const FarmerDashboard = () => {
   // 2. Submit Application
   const handleSubmitApplication = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setMessage({ type: '', text: '' });
 
     if (!farmerId) {
@@ -242,6 +248,7 @@ const FarmerDashboard = () => {
       return;
     }
 
+    setSubmitting(true);
     try {
       const payload = {
         farmerId: parseInt(farmerId, 10),
@@ -258,13 +265,24 @@ const FarmerDashboard = () => {
         type: 'success',
         text: 'Insurance Application submitted successfully with verification documents! Status: PENDING',
       });
+      setNewApp({
+        cropId: '',
+        insurancePlanId: '',
+        insurerId: 1,
+        coverageAmount: 50000,
+        premiumRate: 2.0,
+      });
       setLandRecordDoc(null);
       setCropPhotoDoc(null);
       setAadhaarDoc(null);
+      setAppFileKey((k) => k + 1);
+      setActiveTab('applications');
       fetchDashboardData();
     } catch (err) {
       const msg = extractErrorMessage(err, 'Failed to submit application.');
       setMessage({ type: 'danger', text: msg });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -350,6 +368,7 @@ const FarmerDashboard = () => {
   // 4. Submit Claim
   const handleSubmitClaim = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setMessage({ type: '', text: '' });
 
     if (!newClaim.policyId) {
@@ -357,6 +376,7 @@ const FarmerDashboard = () => {
       return;
     }
 
+    setSubmitting(true);
     try {
       const targetPolicy = safePols.find((p) => String(p.policyId) === String(newClaim.policyId));
       const covAmount = targetPolicy ? parseFloat(targetPolicy.coverageAmount || 50000) : 50000;
@@ -382,10 +402,13 @@ const FarmerDashboard = () => {
       });
       setDamagePhoto(null);
       setClaimDoc(null);
+      setClaimFileKey((k) => k + 1);
       fetchDashboardData();
     } catch (err) {
       const msg = extractErrorMessage(err, 'Failed to submit claim.');
       setMessage({ type: 'danger', text: msg });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -541,8 +564,8 @@ const FarmerDashboard = () => {
                   />
                 </div>
 
-                <button type="submit" className="btn btn-kk-primary w-100">
-                  <i className="bi bi-check-circle me-1"></i> Save Crop Details
+                <button type="submit" disabled={submitting} className="btn btn-kk-primary w-100">
+                  <i className="bi bi-check-circle me-1"></i> {submitting ? 'Saving Crop Details...' : 'Save Crop Details'}
                 </button>
               </form>
             </div>
@@ -686,6 +709,7 @@ const FarmerDashboard = () => {
                 <div className="mb-3">
                   <label className="form-label small font-semibold">7/12 Land Record Extract (PDF / Image)</label>
                   <input
+                    key={`land-${appFileKey}`}
                     type="file"
                     className="form-control form-control-sm"
                     accept=".pdf,.jpg,.jpeg,.png"
@@ -696,6 +720,7 @@ const FarmerDashboard = () => {
                 <div className="mb-3">
                   <label className="form-label small font-semibold">Crop Field Photograph (JPG / PNG)</label>
                   <input
+                    key={`crop-${appFileKey}`}
                     type="file"
                     className="form-control form-control-sm"
                     accept=".jpg,.jpeg,.png"
@@ -706,6 +731,7 @@ const FarmerDashboard = () => {
                 <div className="mb-3">
                   <label className="form-label small font-semibold">Aadhaar Identity Proof (PDF / Image)</label>
                   <input
+                    key={`aadhaar-${appFileKey}`}
                     type="file"
                     className="form-control form-control-sm"
                     accept=".pdf,.jpg,.jpeg,.png"
@@ -713,8 +739,8 @@ const FarmerDashboard = () => {
                   />
                 </div>
 
-                <button type="submit" className="btn btn-kk-primary w-100">
-                  <i className="bi bi-send me-1"></i> Submit Application (Status: PENDING)
+                <button type="submit" disabled={submitting} className="btn btn-kk-primary w-100">
+                  <i className="bi bi-send me-1"></i> {submitting ? 'Submitting Application...' : 'Submit Application (Status: PENDING)'}
                 </button>
               </form>
             </div>
@@ -971,6 +997,7 @@ const FarmerDashboard = () => {
                 <div className="mb-3">
                   <label className="form-label small font-semibold">Upload Damage Photo Evidence</label>
                   <input
+                    key={`damage-${claimFileKey}`}
                     type="file"
                     className="form-control form-control-sm"
                     accept="image/*"
@@ -981,6 +1008,7 @@ const FarmerDashboard = () => {
                 <div className="mb-3">
                   <label className="form-label small font-semibold">Upload Claim Document (PDF/Doc)</label>
                   <input
+                    key={`claimdoc-${claimFileKey}`}
                     type="file"
                     className="form-control form-control-sm"
                     accept=".pdf,.doc,.docx,image/*"
@@ -988,8 +1016,8 @@ const FarmerDashboard = () => {
                   />
                 </div>
 
-                <button type="submit" className="btn btn-kk-primary w-100">
-                  <i className="bi bi-send me-1"></i> Submit Claim
+                <button type="submit" disabled={submitting} className="btn btn-kk-primary w-100">
+                  <i className="bi bi-send me-1"></i> {submitting ? 'Submitting Claim...' : 'Submit Claim'}
                 </button>
               </form>
             </div>
@@ -1078,7 +1106,6 @@ const FarmerDashboard = () => {
                       ) : (
                         <ProtectedImage
                           path={viewingDocsApp.cropPhotoPath}
-                          fallback="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&h=250&fit=crop"
                           alt="Crop Photo Evidence"
                           className="card-img-top rounded mb-2"
                           style={{ height: '120px', objectFit: 'cover' }}
@@ -1086,10 +1113,11 @@ const FarmerDashboard = () => {
                       )}
                       <div className="small fw-bold text-dark mb-1">Crop Field Photograph</div>
                       <button
+                        disabled={!viewingDocsApp.cropPhotoPath}
                         onClick={() => handleDownloadDocument(viewingDocsApp.cropPhotoPath, `Crop_Evidence_App_${viewingDocsApp.applicationId}${viewingDocsApp.cropPhotoPath?.toLowerCase().endsWith('.pdf') ? '.pdf' : '.jpg'}`)}
                         className="btn btn-sm btn-outline-emerald w-100 mt-2 font-semibold"
                       >
-                        <i className="bi bi-download me-1"></i> Download / View File
+                        <i className="bi bi-download me-1"></i> {viewingDocsApp.cropPhotoPath ? 'Download / View File' : 'Not Uploaded'}
                       </button>
                     </div>
                   </div>
@@ -1105,7 +1133,6 @@ const FarmerDashboard = () => {
                       ) : (
                         <ProtectedImage
                           path={viewingDocsApp.landDocumentPath}
-                          fallback="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=400&h=250&fit=crop"
                           alt="7/12 Land Extract"
                           className="card-img-top rounded mb-2"
                           style={{ height: '120px', objectFit: 'cover' }}
@@ -1113,10 +1140,11 @@ const FarmerDashboard = () => {
                       )}
                       <div className="small fw-bold text-dark mb-1">7/12 Land Record Extract</div>
                       <button
+                        disabled={!viewingDocsApp.landDocumentPath}
                         onClick={() => handleDownloadDocument(viewingDocsApp.landDocumentPath, `Land_Record_7_12_App_${viewingDocsApp.applicationId}${viewingDocsApp.landDocumentPath?.toLowerCase().endsWith('.pdf') ? '.pdf' : '.jpg'}`)}
                         className="btn btn-sm btn-outline-emerald w-100 mt-2 font-semibold"
                       >
-                        <i className="bi bi-download me-1"></i> Download / View Document
+                        <i className="bi bi-download me-1"></i> {viewingDocsApp.landDocumentPath ? 'Download / View Document' : 'Not Uploaded'}
                       </button>
                     </div>
                   </div>
@@ -1132,7 +1160,6 @@ const FarmerDashboard = () => {
                       ) : (
                         <ProtectedImage
                           path={viewingDocsApp.aadhaarDocumentPath}
-                          fallback="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&h=250&fit=crop"
                           alt="Aadhaar Proof"
                           className="card-img-top rounded mb-2"
                           style={{ height: '120px', objectFit: 'cover' }}
@@ -1140,10 +1167,11 @@ const FarmerDashboard = () => {
                       )}
                       <div className="small fw-bold text-dark mb-1">Aadhaar Identity Proof</div>
                       <button
+                        disabled={!viewingDocsApp.aadhaarDocumentPath}
                         onClick={() => handleDownloadDocument(viewingDocsApp.aadhaarDocumentPath, `Aadhaar_Proof_App_${viewingDocsApp.applicationId}${viewingDocsApp.aadhaarDocumentPath?.toLowerCase().endsWith('.pdf') ? '.pdf' : '.jpg'}`)}
                         className="btn btn-sm btn-outline-emerald w-100 mt-2 font-semibold"
                       >
-                        <i className="bi bi-download me-1"></i> Download / View Aadhaar
+                        <i className="bi bi-download me-1"></i> {viewingDocsApp.aadhaarDocumentPath ? 'Download / View Aadhaar' : 'Not Uploaded'}
                       </button>
                     </div>
                   </div>
@@ -1175,16 +1203,16 @@ const FarmerDashboard = () => {
                       </h6>
                       <ProtectedImage
                         path={viewingDocsClaim.damagePhotoPath}
-                        fallback="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&h=350&fit=crop"
                         alt="Uploaded Damage Evidence"
                         className="img-fluid rounded mb-3 border shadow-sm"
                         style={{ height: '180px', objectFit: 'cover' }}
                       />
                       <button
+                        disabled={!viewingDocsClaim.damagePhotoPath}
                         onClick={() => handleDownloadDocument(viewingDocsClaim.damagePhotoPath, `Damage_Evidence_Claim_${viewingDocsClaim.claimId}.jpg`)}
                         className="btn btn-emerald text-white btn-sm w-100 font-semibold mt-auto"
                       >
-                        <i className="bi bi-download me-1"></i> Download / View Damage Photo
+                        <i className="bi bi-download me-1"></i> {viewingDocsClaim.damagePhotoPath ? 'Download / View Damage Photo' : 'Not Uploaded'}
                       </button>
                     </div>
                   </div>
@@ -1205,7 +1233,6 @@ const FarmerDashboard = () => {
                           ) : (
                             <ProtectedImage
                               path={viewingDocsClaim.claimDocumentPath}
-                              fallback="https://images.unsplash.com/photo-1450133064473-71024230f91b?w=400&h=250&fit=crop"
                               alt="Claim Document"
                               className="img-fluid rounded mb-3 border shadow-sm"
                               style={{ height: '180px', objectFit: 'cover' }}
