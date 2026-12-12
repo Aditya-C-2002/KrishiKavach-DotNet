@@ -1,7 +1,9 @@
 namespace KrishiKavach.Api.Services;
 
+public sealed record StoredFileDownload(Stream Content, string ContentType, string FileName);
+
 public interface IFileStorageService
 {
     Task<string> StoreFileAsync(IFormFile file);
-    (string FullPath, string ContentType)? ResolveStoredFile(string fileName);
+    Task<StoredFileDownload?> OpenDownloadStreamAsync(string fileName);
 }

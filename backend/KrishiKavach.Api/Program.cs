@@ -11,6 +11,13 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Support Render's dynamic PORT environment variable in container deployments
+var renderPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(renderPort))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{renderPort}");
+}
+
 // Serialize enums (like UserRole, Gender) as strings like "FARMER" to match Spring Boot JSON & OpenAPI
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -91,12 +98,16 @@ builder.Services.AddScoped<IInspectorService, InspectorService>();
 builder.Services.AddScoped<IInsurerService, InsurerService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 
-// CORS for the React frontend (Vite dev server + Create React App)
+// CORS for the React frontend (local Vite/CRA + deployed origin via Cors:AllowedOrigins)
+var allowedOriginsRaw = builder.Configuration["Cors:AllowedOrigins"] ?? "http://localhost:5173,http://localhost:3000";
+var allowedOrigins = allowedOriginsRaw
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });

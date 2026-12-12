@@ -47,19 +47,19 @@ public class LocalFileStorageService : IFileStorageService
         return storedFileName;
     }
 
-    public (string FullPath, string ContentType)? ResolveStoredFile(string fileName)
+    public Task<StoredFileDownload?> OpenDownloadStreamAsync(string fileName)
     {
         var safeName = Path.GetFileName(fileName);
         if (string.IsNullOrWhiteSpace(safeName) || !string.Equals(safeName, fileName, StringComparison.Ordinal))
         {
-            return null;
+            return Task.FromResult<StoredFileDownload?>(null);
         }
 
         var fullPath = Path.GetFullPath(Path.Combine(_uploadRoot, safeName));
         if (!fullPath.StartsWith(_uploadRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             || !File.Exists(fullPath))
         {
-            return null;
+            return Task.FromResult<StoredFileDownload?>(null);
         }
 
         if (!ContentTypeProvider.TryGetContentType(safeName, out var contentType))
@@ -67,6 +67,7 @@ public class LocalFileStorageService : IFileStorageService
             contentType = "application/octet-stream";
         }
 
-        return (fullPath, contentType);
+        Stream stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+        return Task.FromResult<StoredFileDownload?>(new StoredFileDownload(stream, contentType, safeName));
     }
 }

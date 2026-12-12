@@ -31,18 +31,18 @@ public class DocumentsController : ControllerBase
             return Unauthorized();
         }
 
-        var resolved = _fileStorage.ResolveStoredFile(fileName);
-        if (resolved is null)
-        {
-            return NotFound(new { message = "Document not found." });
-        }
-
         var allowed = await _documentAccess.CanAccessDocumentAsync(userId, role, fileName);
         if (!allowed)
         {
             return Forbid();
         }
 
-        return PhysicalFile(resolved.Value.FullPath, resolved.Value.ContentType, Path.GetFileName(resolved.Value.FullPath));
+        var download = await _fileStorage.OpenDownloadStreamAsync(fileName);
+        if (download is null)
+        {
+            return NotFound(new { message = "Document not found." });
+        }
+
+        return File(download.Content, download.ContentType, download.FileName);
     }
 }
