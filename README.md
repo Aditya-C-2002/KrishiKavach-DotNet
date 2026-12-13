@@ -2,6 +2,22 @@
 
 Full-stack migration of an existing Spring Boot + React crop insurance platform to **C# / ASP.NET Core Web API (.NET 10 LTS)**, **Entity Framework Core**, **MySQL 8 / TiDB**, and a dedicated **.NET 10 Notification Microservice**.
 
+## Live Demo (Deployed on Render + TiDB Cloud)
+- **Live Portal (React Static Site):** https://krishikavach-yrxz.onrender.com
+- **Main API (`.NET 10` Docker):** https://krishikavach-api.onrender.com/api/health
+- **Notification Microservice (`.NET 10` Docker):** https://krishikavach-notification.onrender.com/api/health
+
+> **Free-tier note:** Render free web services sleep after 15 minutes of inactivity, so the first request may take ~30–50 seconds to wake up. All demo accounts below use **synthetic demo data** and **Razorpay Test Mode** (no real customer data or real payments).
+
+### Synthetic Demo Credentials
+| Role | Username | Password | Scope |
+|---|---|---|---|
+| **Farmer** | `farmer_demo` | `Demo@2026` | Crops, Applications, Razorpay Test Payments, Policies, Claims |
+| **Insurer** | `insurer_demo` | `Demo@2026` | Approve/Reject Applications, Insurance Plans, Claim Settlements |
+| **Inspector** | `inspector_demo` | `Demo@2026` | Field Claim Inspection & Verification Reports |
+
+*(An `ADMIN` governance account is also seeded for live interview walkthroughs.)*
+
 ## Architecture
 
 ```text
