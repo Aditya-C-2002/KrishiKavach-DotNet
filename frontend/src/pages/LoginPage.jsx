@@ -101,6 +101,12 @@ const LoginPage = () => {
                   <label className="form-label font-semibold small text-muted">
                     Password
                   </label>
+                  <Link
+                    to="/forgot-password"
+                    className="small text-emerald fw-bold text-decoration-none mb-2"
+                  >
+                    Forgot Password?
+                  </Link>
                 </div>
                 <div className="input-group">
                   <span className="input-group-text bg-light border-end-0">

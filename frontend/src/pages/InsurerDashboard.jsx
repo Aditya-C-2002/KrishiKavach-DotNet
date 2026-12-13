@@ -55,7 +55,7 @@ const InsurerDashboard = () => {
           setInsurerId(insurerProfile.insurerId);
           if (user) {
             const updatedUser = { ...user, insurerId: insurerProfile.insurerId };
-            localStorage.setItem('user', JSON.stringify(updatedUser));
+            sessionStorage.setItem('user', JSON.stringify(updatedUser));
           }
         }
       } catch (e) {
@@ -405,10 +405,14 @@ const InsurerDashboard = () => {
                       <td>{cl.lossReason}</td>
                       <td><span className="badge bg-warning text-dark">{cl.damagePercentage}%</span></td>
                       <td>
-                        {cl.claimStatus !== 'PENDING' || cl.inspectionReportPath || cl.inspectorVerified || cl.inspectorId ? (
+                        {cl.claimStatus === 'VERIFIED' || cl.claimStatus === 'SETTLED' ? (
                           <span className="badge bg-success"><i className="bi bi-patch-check-fill me-1"></i> Verified by Inspector</span>
+                        ) : cl.claimStatus === 'REJECTED' ? (
+                          <span className="badge bg-danger">Rejected</span>
                         ) : (
-                          <span className="badge bg-secondary">Awaiting Field Audit</span>
+                          <span className="badge bg-secondary">
+                            Awaiting Field Audit{cl.inspectorName ? ` (${cl.inspectorName})` : ''}
+                          </span>
                         )}
                       </td>
                       <td>
@@ -428,7 +432,7 @@ const InsurerDashboard = () => {
                           <span className="badge bg-success px-3 py-2 fs-7 font-semibold">
                             <i className="bi bi-check-circle-fill me-1"></i> Settlement Done (₹{(cl.compensationAmount || cl.damageAmount || 25000).toLocaleString('en-IN')})
                           </span>
-                        ) : (
+                        ) : cl.claimStatus === 'VERIFIED' ? (
                           <button
                             onClick={() => {
                               const policyCoverage = cl.coverageAmount || (cl.damageAmount && cl.damagePercentage ? Math.round((cl.damageAmount * 100) / cl.damagePercentage) : 36000);
@@ -441,6 +445,8 @@ const InsurerDashboard = () => {
                           >
                             <i className="bi bi-cash-coin me-1"></i> Settle Payout
                           </button>
+                        ) : (
+                          <span className="badge bg-light text-secondary border">Awaiting Inspector Audit</span>
                         )}
                       </td>
                     </tr>
@@ -482,9 +488,6 @@ const InsurerDashboard = () => {
                     <option value="SUMMER">Summer</option>
                     <option value="WINTER">Winter</option>
                     <option value="RAINY">Rainy</option>
-                    <option value="KHARIF">Kharif</option>
-                    <option value="RABI">Rabi</option>
-                    <option value="ZAID">Zaid</option>
                   </select>
                 </div>
 
@@ -874,9 +877,7 @@ const InsurerDashboard = () => {
                   <div className="col-6"><strong>Policy Number:</strong> {viewingClaimReport.policyNumber || `Policy #${viewingClaimReport.policyId}`}</div>
                   <div className="col-6">
                     <strong>Assigned Inspector:</strong>{' '}
-                    {viewingClaimReport.inspectorName && !viewingClaimReport.inspectorName.toLowerCase().includes('sakshi')
-                      ? viewingClaimReport.inspectorName
-                      : 'Anuj (Field Inspector)'}
+                    {viewingClaimReport.inspectorName || 'Not Assigned Yet'}
                   </div>
                   <div className="col-6"><strong>Assessed Damage:</strong> {viewingClaimReport.damagePercentage}%</div>
                   <div className="col-12"><strong>Inspector Remark / Reason:</strong> {viewingClaimReport.lossReason || viewingClaimReport.remark}</div>

@@ -23,8 +23,8 @@ const InspectorDashboard = () => {
 
   const fetchInspectorClaims = async () => {
     setLoading(true);
-    let activeInspectorId = null;
-    let activeFullName = '';
+    let activeInspectorId = user?.inspectorId || null;
+    let activeFullName = user?.fullName || '';
 
     // 1. Resolve inspectorId & fullName by userId or username
     if (user?.userId) {
@@ -103,6 +103,10 @@ const InspectorDashboard = () => {
 
   // Approve Inspection
   const handleApproveInspection = async (claimId) => {
+    if (!inspectionReport) {
+      alert('Please upload an Inspection Report (PDF / Image) before approving the claim.');
+      return;
+    }
     setMessage({ type: '', text: '' });
     try {
       await claimService.approveByInspector(claimId, inspectionReport);
@@ -145,7 +149,7 @@ const InspectorDashboard = () => {
           <div>
             <span className="badge bg-warning text-dark px-3 py-2 rounded-pill mb-2">Field Inspector Portal</span>
             <h2 className="fw-bold mb-1">
-              Welcome, Inspector {user?.fullName || user?.name || (user?.username ? user.username.replace(/[0-9]/g, '').replace(/^\w/, (c) => c.toUpperCase()) : 'Anuj')}!
+              Welcome, Inspector {user?.fullName || user?.name || (user?.username ? user.username.replace(/[0-9]/g, '').replace(/^\w/, (c) => c.toUpperCase()) : 'Officer')}!
             </h2>
             <p className="mb-0 text-white-50">Conduct farm visits, verify crop damage evidence, submit inspection reports</p>
           </div>
@@ -193,7 +197,7 @@ const InspectorDashboard = () => {
                     <td>{cl.farmerName || `Farmer #${cl.farmerId}`}</td>
                     <td>{cl.lossReason}</td>
                     <td><span className="badge bg-warning text-dark">{cl.damagePercentage}%</span></td>
-                    <td>{cl.inspectorName || user?.fullName || 'Anuj'}</td>
+                    <td>{cl.inspectorName || user?.fullName || 'Assigned Inspector'}</td>
                     <td>
                       <span className={`badge badge-${cl.claimStatus?.toLowerCase()}`}>
                         {cl.claimStatus}
@@ -304,7 +308,7 @@ const InspectorDashboard = () => {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label font-semibold small">Upload Inspection Report (PDF / Image)</label>
+                  <label className="form-label font-semibold small">Upload Inspection Report (PDF / Image - Mandatory if approving)</label>
                   <input
                     type="file"
                     className="form-control"

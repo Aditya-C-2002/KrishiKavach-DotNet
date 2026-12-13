@@ -82,7 +82,7 @@ const FarmerDashboard = () => {
           setFarmerId(farmerProfile.farmerId);
           if (user) {
             const updatedUser = { ...user, farmerId: farmerProfile.farmerId };
-            localStorage.setItem('user', JSON.stringify(updatedUser));
+            sessionStorage.setItem('user', JSON.stringify(updatedUser));
           }
         }
       } catch (e) {
@@ -545,9 +545,6 @@ const FarmerDashboard = () => {
                     <option value="SUMMER">Summer</option>
                     <option value="WINTER">Winter</option>
                     <option value="RAINY">Rainy</option>
-                    <option value="KHARIF">Kharif</option>
-                    <option value="RABI">Rabi</option>
-                    <option value="ZAID">Zaid</option>
                   </select>
                 </div>
 

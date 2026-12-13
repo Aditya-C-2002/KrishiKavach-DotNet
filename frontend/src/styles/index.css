@@ -272,6 +272,29 @@ body {
   color: var(--kk-primary) !important;
 }
 
+.btn-emerald {
+  background-color: var(--kk-primary) !important;
+  border-color: var(--kk-primary) !important;
+  color: #ffffff !important;
+}
+
+.btn-emerald:hover {
+  background-color: var(--kk-primary-hover) !important;
+  border-color: var(--kk-primary-hover) !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-emerald {
+  border: 1px solid var(--kk-primary) !important;
+  color: var(--kk-primary) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-emerald:hover {
+  background-color: var(--kk-primary) !important;
+  color: #ffffff !important;
+}
+
 .bg-emerald-50 {
   background-color: #ecfdf5 !important;
 }

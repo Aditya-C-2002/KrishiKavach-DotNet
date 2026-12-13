@@ -8,8 +8,8 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
+    const storedToken = sessionStorage.getItem('token');
+    const storedUser = sessionStorage.getItem('user');
 
     if (storedToken && storedUser) {
       try {
@@ -24,8 +24,8 @@ export const AuthProvider = ({ children }) => {
         }
       } catch (e) {
         console.error('Failed to parse user session:', e);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
       }
     }
     setLoading(false);
@@ -53,15 +53,15 @@ export const AuthProvider = ({ children }) => {
     setToken(tokenVal);
     setUser(userData);
 
-    localStorage.setItem('token', tokenVal);
-    localStorage.setItem('user', JSON.stringify(userData));
+    sessionStorage.setItem('token', tokenVal);
+    sessionStorage.setItem('user', JSON.stringify(userData));
   };
 
   const logoutSession = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
   };
 
   return (
